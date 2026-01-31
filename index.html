@@ -1,0 +1,2220 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>上下课铃声管理系统</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            padding: 25px 0;
+            margin-bottom: 20px;
+        }
+        
+        h1 {
+            color: #2c3e50;
+            font-size: 2.6rem;
+            margin-bottom: 8px;
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.1);
+        }
+        
+        .subtitle {
+            color: #7f8c8d;
+            font-size: 1.1rem;
+            max-width: 800px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+        
+        .tab-container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+        
+        .tab-header {
+            display: flex;
+            background: #3498db;
+            overflow-x: auto;
+        }
+        
+        .tab-btn {
+            flex: 1;
+            min-width: 180px;
+            padding: 18px 20px;
+            background: transparent;
+            border: none;
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+        
+        .tab-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .tab-btn.active {
+            background: white;
+            color: #3498db;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .tab-content {
+            display: none;
+            padding: 30px;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .panel-title {
+            font-size: 1.6rem;
+            color: #2c3e50;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .panel-title i {
+            font-size: 1.5rem;
+            color: #3498db;
+        }
+        
+        .upload-area {
+            border: 2px dashed #3498db;
+            border-radius: 10px;
+            padding: 40px 20px;
+            text-align: center;
+            margin-bottom: 25px;
+            background-color: #f8fafc;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .upload-area:hover {
+            background-color: #e8f4fc;
+            border-color: #2980b9;
+        }
+        
+        .upload-area i {
+            font-size: 3.5rem;
+            color: #3498db;
+            margin-bottom: 15px;
+        }
+        
+        .upload-area h3 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 1.4rem;
+        }
+        
+        .upload-area p {
+            color: #7f8c8d;
+            font-size: 0.95rem;
+        }
+        
+        .file-size-info {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: #e8f4fc;
+            color: #3498db;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        
+        #fileInput {
+            display: none;
+        }
+        
+        .uploaded-files {
+            max-height: 400px;
+            overflow-y: auto;
+            margin-top: 20px;
+            padding-right: 10px;
+        }
+        
+        .uploaded-files::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        .uploaded-files::-webkit-scrollbar-thumb {
+            background: #c3cfe2;
+            border-radius: 4px;
+        }
+        
+        .file-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            background-color: #f8f9fa;
+            border-radius: 10px;
+            margin-bottom: 12px;
+            border-left: 5px solid #3498db;
+            transition: all 0.2s ease;
+        }
+        
+        .file-item:hover {
+            background-color: #edf2f7;
+            transform: translateX(5px);
+        }
+        
+        .file-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            overflow: hidden;
+            flex: 1;
+        }
+        
+        .file-icon {
+            color: #3498db;
+            font-size: 1.5rem;
+        }
+        
+        .file-details {
+            overflow: hidden;
+        }
+        
+        .file-name {
+            font-weight: 600;
+            color: #2c3e50;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 250px;
+        }
+        
+        .file-meta {
+            display: flex;
+            gap: 15px;
+            margin-top: 5px;
+            flex-wrap: wrap;
+        }
+        
+        .file-duration, .file-size {
+            color: #7f8c8d;
+            font-size: 0.85rem;
+        }
+        
+        .file-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .btn-icon {
+            background: transparent;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            font-size: 1.1rem;
+        }
+        
+        .btn-play {
+            color: #2ecc71;
+        }
+        
+        .btn-play:hover {
+            background: rgba(46, 204, 113, 0.1);
+        }
+        
+        .btn-delete {
+            color: #e74c3c;
+        }
+        
+        .btn-delete:hover {
+            background: rgba(231, 76, 60, 0.1);
+        }
+        
+        .current-time {
+            text-align: center;
+            font-size: 1.4rem;
+            color: #2c3e50;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            margin-top: 30px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e0e0e0;
+        }
+        
+        .form-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+        }
+        
+        .form-section {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.03);
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #2c3e50;
+            font-weight: 600;
+            font-size: 1rem;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 14px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border 0.3s;
+        }
+        
+        input:focus, select:focus {
+            border-color: #3498db;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+        }
+        
+        .time-input {
+            font-family: monospace;
+            font-size: 1.1rem;
+            text-align: center;
+        }
+        
+        .time-input::placeholder {
+            color: #aaa;
+            font-size: 0.9rem;
+        }
+        
+        .duration-inputs {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .duration-inputs > div {
+            flex: 1;
+        }
+        
+        .weekday-selector {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .weekday-btn {
+            flex: 1;
+            min-width: 70px;
+            padding: 12px 5px;
+            background: #f8f9fa;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: center;
+            font-size: 0.95rem;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        
+        .weekday-btn:hover {
+            background: #e9ecef;
+            border-color: #bbb;
+        }
+        
+        .weekday-btn.active {
+            background: #3498db;
+            color: white;
+            border-color: #3498db;
+        }
+        
+        .weekday-btn.active:hover {
+            background: #2980b9;
+            border-color: #2980b9;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+        
+        .btn {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 16px 25px;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            flex: 1;
+        }
+        
+        .btn:hover {
+            background: #2980b9;
+            transform: translateY(-3px);
+            box-shadow: 0 7px 15px rgba(52, 152, 219, 0.3);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .btn-add {
+            background: #2ecc71;
+        }
+        
+        .btn-add:hover {
+            background: #27ae60;
+            box-shadow: 0 7px 15px rgba(46, 204, 113, 0.3);
+        }
+        
+        .btn-update {
+            background: #f39c12;
+        }
+        
+        .btn-update:hover {
+            background: #d68910;
+            box-shadow: 0 7px 15px rgba(243, 156, 18, 0.3);
+        }
+        
+        .btn-cancel {
+            background: #95a5a6;
+        }
+        
+        .btn-cancel:hover {
+            background: #7f8c8d;
+            box-shadow: 0 7px 15px rgba(149, 165, 166, 0.3);
+        }
+        
+        .btn-copy {
+            background: #9b59b6;
+        }
+        
+        .btn-copy:hover {
+            background: #8e44ad;
+            box-shadow: 0 7px 15px rgba(155, 89, 182, 0.3);
+        }
+        
+        .schedule-list {
+            margin-top: 25px;
+            max-height: 600px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+        
+        .schedule-item {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-left: 6px solid #3498db;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            transition: all 0.3s;
+            cursor: move;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e8e8e8;
+        }
+        
+        .schedule-item:hover {
+            transform: translateX(8px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .schedule-item.paused {
+            opacity: 0.7;
+            border-left-color: #95a5a6;
+        }
+        
+        .schedule-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .schedule-title {
+            font-weight: 700;
+            color: #2c3e50;
+            font-size: 1.3rem;
+        }
+        
+        .schedule-time {
+            color: #3498db;
+            font-weight: 700;
+            font-size: 1.3rem;
+            font-family: monospace;
+        }
+        
+        .schedule-details {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 1rem;
+            color: #7f8c8d;
+            gap: 15px;
+        }
+        
+        .weekday-display {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        
+        .weekday-chip {
+            background: #e8f4fc;
+            color: #3498db;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        
+        .schedule-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .schedule-actions button {
+            padding: 10px 15px;
+            font-size: 0.95rem;
+            flex: 1;
+            min-width: 120px;
+        }
+        
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .status-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #2ecc71;
+            box-shadow: 0 0 0 3px rgba(46, 204, 113, 0.2);
+        }
+        
+        .status-dot.paused {
+            background: #e74c3c;
+            box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.2);
+        }
+        
+        .empty-message {
+            text-align: center;
+            color: #95a5a6;
+            padding: 60px 20px;
+            font-style: italic;
+            font-size: 1.2rem;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border: 2px dashed #ddd;
+        }
+        
+        .sort-hint {
+            text-align: center;
+            color: #7f8c8d;
+            font-size: 0.95rem;
+            margin-top: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border: 1px solid #e8e8e8;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #7f8c8d;
+            font-size: 0.9rem;
+            border-top: 1px solid #eee;
+            margin-top: 40px;
+        }
+        
+        .active-audio {
+            animation: pulse 1.5s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.6; }
+            100% { opacity: 1; }
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 500px;
+            width: 100%;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+            animation: modalAppear 0.3s ease-out;
+        }
+        
+        @keyframes modalAppear {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .modal-title {
+            font-size: 1.5rem;
+            color: #2c3e50;
+        }
+        
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.8rem;
+            color: #7f8c8d;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+        
+        .close-modal:hover {
+            color: #e74c3c;
+        }
+        
+        .modal-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+        }
+        
+        .app-status {
+            text-align: center;
+            padding: 15px;
+            background: white;
+            border-radius: 10px;
+            margin-top: 20px;
+            font-size: 1rem;
+            color: #2c3e50;
+            border: 1px solid #e0e0e0;
+        }
+        
+        .app-status.running {
+            border-color: #2ecc71;
+            background: rgba(46, 204, 113, 0.05);
+        }
+        
+        .storage-info {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 25px;
+            border: 1px solid #e8e8e8;
+        }
+        
+        .storage-info h4 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+        
+        .storage-info p {
+            color: #7f8c8d;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+        
+        .storage-stats {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+        }
+        
+        .stat-item {
+            text-align: center;
+            flex: 1;
+        }
+        
+        .stat-value {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #3498db;
+        }
+        
+        .stat-label {
+            font-size: 0.85rem;
+            color: #7f8c8d;
+            margin-top: 5px;
+        }
+        
+        @media (max-width: 768px) {
+            .tab-btn {
+                min-width: 150px;
+                padding: 15px 10px;
+                font-size: 1rem;
+            }
+            
+            .form-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .duration-inputs {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+            
+            .schedule-actions {
+                flex-direction: column;
+            }
+            
+            .schedule-actions button {
+                width: 100%;
+            }
+            
+            .storage-stats {
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+        
+        .time-hint {
+            font-size: 0.85rem;
+            color: #7f8c8d;
+            margin-top: 5px;
+            margin-left: 5px;
+        }
+        
+        .duration-hint {
+            font-size: 0.85rem;
+            color: #7f8c8d;
+            margin-top: 5px;
+            margin-left: 5px;
+        }
+        
+        .warning-message {
+            background: #fff8e1;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 15px;
+            font-size: 0.9rem;
+            color: #856404;
+        }
+        
+        .warning-message i {
+            color: #ffc107;
+            margin-right: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-bell"></i> 上下课铃声管理系统</h1>
+        </header>
+        
+        <div class="tab-container">
+            <div class="tab-header">
+                <button class="tab-btn active" data-tab="ringtones">
+                    <i class="fas fa-music"></i> 铃声管理
+                </button>
+                <button class="tab-btn" data-tab="add-schedule">
+                    <i class="fas fa-plus-circle"></i> 添加/编辑计划
+                </button>
+                <button class="tab-btn" data-tab="schedule-list">
+                    <i class="fas fa-list-ol"></i> 铃声时间表
+                </button>
+            </div>
+            
+            <!-- 铃声管理界面 -->
+            <div class="tab-content active" id="ringtones">
+                <h2 class="panel-title"><i class="fas fa-upload"></i> 铃声管理</h2>
+                
+                <div class="upload-area" id="uploadArea">
+                    <div class="file-size-info">最大30MB</div>
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <h3>点击上传MP3铃声文件</h3>
+                    <p>支持MP3格式，文件大小不超过30MB</p>
+                    <input type="file" id="fileInput" accept="audio/mp3,audio/mpeg" multiple>
+                </div>
+                
+                <h3>已上传的铃声文件</h3>
+                <div class="uploaded-files" id="uploadedFiles">
+                    <div class="empty-message">暂无上传的铃声文件</div>
+                </div>
+                
+                <div class="storage-info">
+                    <h4><i class="fas fa-database"></i> 存储信息</h4>
+                    <p>所有上传的铃声文件会自动保存到浏览器本地存储中，即使关闭页面或浏览器，下次打开应用时仍可使用这些文件。每个文件最大支持30MB。</p>
+                    
+                    <div class="storage-stats">
+                        <div class="stat-item">
+                            <div class="stat-value" id="totalFiles">0</div>
+                            <div class="stat-label">文件总数</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="totalSize">0 MB</div>
+                            <div class="stat-label">总占用空间</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value" id="remainingSpace">~5 MB</div>
+                            <div class="stat-label">可用空间</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="current-time">
+                    <i class="fas fa-clock"></i> 当前时间: <span id="currentTime">--:--:--</span>
+                </div>
+                
+                <div class="app-status" id="appStatus">
+                    <i class="fas fa-check-circle"></i> 应用已加载，正在运行中...
+                </div>
+            </div>
+            
+            <!-- 添加/编辑计划界面 -->
+            <div class="tab-content" id="add-schedule">
+                <h2 class="panel-title"><i class="fas fa-plus-circle"></i> 添加/编辑铃声计划</h2>
+                
+                <input type="hidden" id="editingId" value="">
+                
+                <div class="form-container">
+                    <div class="form-section">
+                        <div class="form-group">
+                            <label for="scheduleName"><i class="fas fa-tag"></i> 计划名称</label>
+                            <input type="text" id="scheduleName" placeholder="例如：上午第一节课下课铃声">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="scheduleType"><i class="fas fa-bell"></i> 铃声类型</label>
+                            <select id="scheduleType">
+                                <option value="class-start">上课铃声</option>
+                                <option value="class-end">下课铃声</option>
+                                <option value="break">课间休息铃声</option>
+                                <option value="lunch">午休铃声</option>
+                                <option value="custom">自定义铃声</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label><i class="fas fa-calendar-alt"></i> 生效星期</label>
+                            <div class="weekday-selector">
+                                <button type="button" class="weekday-btn" data-day="1">周一</button>
+                                <button type="button" class="weekday-btn" data-day="2">周二</button>
+                                <button type="button" class="weekday-btn" data-day="3">周三</button>
+                                <button type="button" class="weekday-btn" data-day="4">周四</button>
+                                <button type="button" class="weekday-btn" data-day="5">周五</button>
+                                <button type="button" class="weekday-btn" data-day="6">周六</button>
+                                <button type="button" class="weekday-btn" data-day="7">周日</button>
+                                <button type="button" class="weekday-btn" id="selectAllWeekdays">全选</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-section">
+                        <div class="form-group">
+                            <label for="triggerTime"><i class="fas fa-clock"></i> 触发时间 (HH:MM:SS)</label>
+                            <input type="text" id="triggerTime" class="time-input" placeholder="例如：08:30:00" value="08:00:00">
+                            <div class="time-hint">格式：小时(00-23):分钟(00-59):秒钟(00-59)</div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="ringtoneSelect"><i class="fas fa-music"></i> 选择铃声</label>
+                            <select id="ringtoneSelect">
+                                <option value="">请先上传铃声文件</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label><i class="fas fa-hourglass-half"></i> 铃声持续时间</label>
+                            <div class="duration-inputs">
+                                <div>
+                                    <label for="durationMinute">分 (0-60)</label>
+                                    <input type="number" id="durationMinute" min="0" max="60" value="0">
+                                </div>
+                                <div>
+                                    <label for="durationSecond">秒 (0-60)</label>
+                                    <input type="number" id="durationSecond" min="0" max="60" value="15">
+                                </div>
+                            </div>
+                            <div class="duration-hint">持续时间 = 分钟数 × 60 + 秒数 (总秒数)</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="action-buttons">
+                    <button class="btn btn-add" id="addSchedule">
+                        <i class="fas fa-plus"></i> 添加计划
+                    </button>
+                    <button class="btn btn-update" id="updateSchedule" style="display: none;">
+                        <i class="fas fa-save"></i> 更新计划
+                    </button>
+                    <button class="btn btn-cancel" id="cancelEdit" style="display: none;">
+                        <i class="fas fa-times"></i> 取消编辑
+                    </button>
+                </div>
+                
+                <div class="storage-info">
+                    <h4><i class="fas fa-info-circle"></i> 提示</h4>
+                    <p>所有设置的铃声计划会自动保存到浏览器本地存储中，当您再次打开应用时，系统会自动加载所有计划并运行。</p>
+                    <div class="warning-message">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        注意：由于浏览器本地存储的限制（通常为5-10MB），请合理管理您的铃声文件。如果存储空间不足，您可以删除一些不常用的铃声文件。
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 铃声时间表界面 -->
+            <div class="tab-content" id="schedule-list">
+                <h2 class="panel-title"><i class="fas fa-list-ol"></i> 铃声时间表</h2>
+                
+                <div class="schedule-list" id="scheduleList">
+                    <div class="empty-message">暂无铃声计划，请添加您的第一个计划</div>
+                </div>
+                
+                <div class="sort-hint">
+                    <i class="fas fa-arrows-alt-v"></i> 提示：拖拽计划项目可以重新排序
+                </div>
+                
+                <div class="storage-info">
+                    <h4><i class="fas fa-history"></i> 计划状态</h4>
+                    <p>当前共有 <span id="totalSchedules">0</span> 个铃声计划，其中 <span id="activeSchedules">0</span> 个已启用，<span id="pausedSchedules">0</span> 个已暂停。</p>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>上下课铃声管理系统 &copy; 2023 | 支持30MB MP3文件，本地存储支持，数据永久保存，自动运行计划</p>
+        </footer>
+    </div>
+    
+    <!-- 确认删除对话框 -->
+    <div class="modal" id="deleteModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">确认删除</h3>
+                <button class="close-modal" id="closeDeleteModal">&times;</button>
+            </div>
+            <p>您确定要删除这个铃声计划吗？此操作无法撤销。</p>
+            <div class="modal-buttons">
+                <button class="btn btn-cancel" id="cancelDelete">取消</button>
+                <button class="btn btn-delete" id="confirmDelete">删除</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 复制计划对话框 -->
+    <div class="modal" id="copyModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">复制计划</h3>
+                <button class="close-modal" id="closeCopyModal">&times;</button>
+            </div>
+            <p>您确定要复制这个铃声计划吗？复制后将创建一个相同设置的新计划。</p>
+            <div class="modal-buttons">
+                <button class="btn btn-cancel" id="cancelCopy">取消</button>
+                <button class="btn btn-copy" id="confirmCopy">复制</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 数据存储
+        let uploadedFiles = [];
+        let scheduleItems = [];
+        let activeAudio = null;
+        let scheduleToDelete = null;
+        let scheduleToCopy = null;
+        
+        // 应用状态
+        let appRunning = true;
+        let checkInterval = null;
+        
+        // 存储键名
+        const STORAGE_KEYS = {
+            FILES: 'bell_system_files',
+            SCHEDULES: 'bell_system_schedules'
+        };
+        
+        // 文件大小限制（30MB）
+        const MAX_FILE_SIZE = 30 * 1024 * 1024; // 30MB in bytes
+        
+        // 初始化应用
+        function initApp() {
+            // 初始化星期选择器
+            initWeekdaySelector();
+            
+            // 加载存储的数据
+            loadStoredData();
+            
+            // 初始化时间显示
+            updateCurrentTime();
+            setInterval(updateCurrentTime, 1000);
+            
+            // 初始化标签页切换
+            initTabs();
+            
+            // 初始化事件监听器
+            initEventListeners();
+            
+            // 开始计划检查
+            startScheduleChecker();
+            
+            // 更新应用状态
+            updateAppStatus();
+            updateScheduleStats();
+            updateStorageStats();
+            
+            console.log('应用初始化完成，已加载存储的数据');
+        }
+        
+        // 初始化星期选择器
+        function initWeekdaySelector() {
+            const weekdayButtons = document.querySelectorAll('.weekday-btn');
+            weekdayButtons.forEach(btn => {
+                if (btn.id !== 'selectAllWeekdays') {
+                    btn.addEventListener('click', function() {
+                        this.classList.toggle('active');
+                    });
+                }
+            });
+            
+            // 全选按钮
+            document.getElementById('selectAllWeekdays').addEventListener('click', function() {
+                const allSelected = Array.from(document.querySelectorAll('.weekday-btn:not(#selectAllWeekdays)'))
+                    .every(btn => btn.classList.contains('active'));
+                
+                document.querySelectorAll('.weekday-btn:not(#selectAllWeekdays)').forEach(btn => {
+                    btn.classList.toggle('active', !allSelected);
+                });
+            });
+            
+            // 默认选择周一到周五
+            document.querySelectorAll('.weekday-btn[data-day="1"], .weekday-btn[data-day="2"], .weekday-btn[data-day="3"], .weekday-btn[data-day="4"], .weekday-btn[data-day="5"]').forEach(btn => {
+                btn.classList.add('active');
+            });
+        }
+        
+        // 获取选中的星期
+        function getSelectedWeekdays() {
+            const selected = [];
+            document.querySelectorAll('.weekday-btn.active:not(#selectAllWeekdays)').forEach(btn => {
+                selected.push(parseInt(btn.getAttribute('data-day')));
+            });
+            return selected.sort((a, b) => a - b);
+        }
+        
+        // 设置选中的星期
+        function setSelectedWeekdays(days) {
+            // 清除所有选择
+            document.querySelectorAll('.weekday-btn:not(#selectAllWeekdays)').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // 设置选中的星期
+            days.forEach(day => {
+                const btn = document.querySelector(`.weekday-btn[data-day="${day}"]`);
+                if (btn) btn.classList.add('active');
+            });
+        }
+        
+        // 星期数字转换为中文
+        function weekdayToChinese(day) {
+            const days = ['', '周一', '周二', '周三', '周四', '周五', '周六', '周日'];
+            return days[day] || '';
+        }
+        
+        // 初始化标签页切换
+        function initTabs() {
+            const tabBtns = document.querySelectorAll('.tab-btn');
+            const tabContents = document.querySelectorAll('.tab-content');
+            
+            tabBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const tabId = this.getAttribute('data-tab');
+                    
+                    // 移除所有active类
+                    tabBtns.forEach(b => b.classList.remove('active'));
+                    tabContents.forEach(c => c.classList.remove('active'));
+                    
+                    // 激活当前标签
+                    this.classList.add('active');
+                    document.getElementById(tabId).classList.add('active');
+                    
+                    // 如果切换到计划列表，更新显示
+                    if (tabId === 'schedule-list') {
+                        updateScheduleList();
+                        updateScheduleStats();
+                    }
+                    
+                    // 如果切换到铃声管理，更新存储统计
+                    if (tabId === 'ringtones') {
+                        updateStorageStats();
+                    }
+                });
+            });
+        }
+        
+        // 初始化事件监听器
+        function initEventListeners() {
+            // 上传区域点击事件
+            document.getElementById('uploadArea').addEventListener('click', function() {
+                document.getElementById('fileInput').click();
+            });
+            
+            // 文件上传处理
+            document.getElementById('fileInput').addEventListener('change', handleFileUpload);
+            
+            // 添加计划按钮
+            document.getElementById('addSchedule').addEventListener('click', addSchedule);
+            
+            // 更新计划按钮
+            document.getElementById('updateSchedule').addEventListener('click', updateSchedule);
+            
+            // 取消编辑按钮
+            document.getElementById('cancelEdit').addEventListener('click', resetForm);
+            
+            // 删除确认对话框
+            document.getElementById('closeDeleteModal').addEventListener('click', closeDeleteModal);
+            document.getElementById('cancelDelete').addEventListener('click', closeDeleteModal);
+            document.getElementById('confirmDelete').addEventListener('click', confirmDelete);
+            
+            // 复制确认对话框
+            document.getElementById('closeCopyModal').addEventListener('click', closeCopyModal);
+            document.getElementById('cancelCopy').addEventListener('click', closeCopyModal);
+            document.getElementById('confirmCopy').addEventListener('click', confirmCopy);
+            
+            // 点击模态框外部关闭
+            window.addEventListener('click', function(e) {
+                if (e.target.id === 'deleteModal') {
+                    closeDeleteModal();
+                }
+                if (e.target.id === 'copyModal') {
+                    closeCopyModal();
+                }
+            });
+            
+            // 触发时间输入验证
+            document.getElementById('triggerTime').addEventListener('blur', validateTimeInput);
+            document.getElementById('triggerTime').addEventListener('input', function() {
+                this.style.borderColor = '#ddd';
+            });
+            
+            // 持续时间输入验证
+            document.getElementById('durationMinute').addEventListener('blur', validateDuration);
+            document.getElementById('durationSecond').addEventListener('blur', validateDuration);
+        }
+        
+        // 处理文件上传
+        function handleFileUpload(e) {
+            const files = e.target.files;
+            if (files.length === 0) return;
+            
+            for (let i = 0; i < files.length; i++) {
+                const file = files[i];
+                
+                // 检查文件类型
+                if (!file.type.startsWith('audio/mp3') && !file.type.startsWith('audio/mpeg')) {
+                    alert('请上传MP3格式的音频文件');
+                    continue;
+                }
+                
+                // 检查文件大小（30MB限制）
+                if (file.size > MAX_FILE_SIZE) {
+                    alert(`文件大小不能超过30MB，当前文件大小为 ${formatFileSize(file.size)}`);
+                    continue;
+                }
+                
+                // 检查存储空间
+                if (!checkStorageSpace(file.size)) {
+                    alert('存储空间不足，无法上传此文件。请删除一些不必要的文件后再试。');
+                    continue;
+                }
+                
+                // 读取文件为Base64
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    // 计算Base64数据大小（大约比原文件大33%）
+                    const base64Size = Math.ceil(event.target.result.length * 0.75);
+                    
+                    // 创建文件对象
+                    const fileObj = {
+                        id: Date.now() + i,
+                        name: file.name,
+                        originalSize: file.size,
+                        size: base64Size,
+                        data: event.target.result, // Base64数据
+                        duration: '未知',
+                        format: file.type,
+                        uploadTime: new Date().toISOString()
+                    };
+                    
+                    // 添加到上传文件列表
+                    uploadedFiles.push(fileObj);
+                    
+                    // 获取音频时长
+                    const audio = new Audio();
+                    audio.src = fileObj.data;
+                    audio.addEventListener('loadedmetadata', function() {
+                        const duration = Math.round(audio.duration);
+                        const minutes = Math.floor(duration / 60);
+                        const seconds = duration % 60;
+                        
+                        const fileIndex = uploadedFiles.findIndex(f => f.id === fileObj.id);
+                        if (fileIndex !== -1) {
+                            uploadedFiles[fileIndex].duration = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+                            updateUploadedFilesList();
+                            saveDataToStorage();
+                            updateStorageStats();
+                        }
+                    });
+                    
+                    // 更新显示和存储
+                    updateUploadedFilesList();
+                    updateRingtoneSelect();
+                    saveDataToStorage();
+                    updateStorageStats();
+                };
+                
+                reader.readAsDataURL(file);
+            }
+            
+            // 重置文件输入
+            e.target.value = '';
+        }
+        
+        // 检查存储空间
+        function checkStorageSpace(fileSize) {
+            // 计算当前已用存储
+            let totalUsed = 0;
+            uploadedFiles.forEach(file => {
+                totalUsed += file.size;
+            });
+            
+            // 计算新文件将占用的大小（Base64编码会增加约33%）
+            const estimatedSize = Math.ceil(fileSize * 1.33);
+            
+            // 估算剩余空间（本地存储通常有5-10MB限制）
+            // 这里保守估计为5MB可用空间
+            const estimatedAvailable = 5 * 1024 * 1024; // 5MB
+            
+            return (totalUsed + estimatedSize) < estimatedAvailable;
+        }
+        
+        // 格式化文件大小
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+        
+        // 更新上传文件列表显示
+        function updateUploadedFilesList() {
+            const uploadedFilesContainer = document.getElementById('uploadedFiles');
+            
+            if (uploadedFiles.length === 0) {
+                uploadedFilesContainer.innerHTML = '<div class="empty-message">暂无上传的铃声文件</div>';
+                return;
+            }
+            
+            let filesHTML = '';
+            
+            uploadedFiles.forEach(file => {
+                filesHTML += `
+                    <div class="file-item" data-id="${file.id}">
+                        <div class="file-info">
+                            <i class="fas fa-music file-icon"></i>
+                            <div class="file-details">
+                                <div class="file-name" title="${file.name}">${file.name}</div>
+                                <div class="file-meta">
+                                    <span class="file-duration">时长: ${file.duration}</span>
+                                    <span class="file-size">大小: ${formatFileSize(file.originalSize)}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="file-actions">
+                            <button class="btn-icon btn-play play-file" data-url="${file.data}" title="完整试听">
+                                <i class="fas fa-play"></i>
+                            </button>
+                            <button class="btn-icon btn-delete delete-file-btn" data-id="${file.id}" title="删除文件">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            uploadedFilesContainer.innerHTML = filesHTML;
+            
+            // 添加播放事件
+            document.querySelectorAll('.play-file').forEach(button => {
+                button.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const url = this.getAttribute('data-url');
+                    
+                    // 如果已经有音频在播放，停止它
+                    if (activeAudio) {
+                        activeAudio.pause();
+                        document.querySelectorAll('.active-audio').forEach(el => {
+                            el.classList.remove('active-audio');
+                        });
+                    }
+                    
+                    // 播放新音频
+                    playAudio(url);
+                    
+                    // 添加活动状态
+                    this.classList.add('active-audio');
+                    
+                    // 监听音频结束
+                    activeAudio.addEventListener('ended', function() {
+                        document.querySelectorAll('.active-audio').forEach(el => {
+                            el.classList.remove('active-audio');
+                        });
+                        activeAudio = null;
+                    });
+                });
+            });
+            
+            // 添加删除事件
+            document.querySelectorAll('.delete-file-btn').forEach(button => {
+                button.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const fileId = parseInt(this.getAttribute('data-id'));
+                    deleteFile(fileId);
+                });
+            });
+        }
+        
+        // 播放音频
+        function playAudio(url) {
+            // 停止所有正在播放的音频
+            if (activeAudio) {
+                activeAudio.pause();
+                activeAudio.currentTime = 0;
+            }
+            
+            activeAudio = new Audio(url);
+            activeAudio.play();
+        }
+        
+        // 删除文件
+        function deleteFile(fileId) {
+            // 检查是否有计划使用此文件
+            const usedInSchedules = scheduleItems.filter(item => item.ringtoneId === fileId);
+            if (usedInSchedules.length > 0) {
+                const scheduleNames = usedInSchedules.map(s => s.name).join('、');
+                alert(`无法删除此文件，因为它在以下计划中被使用：${scheduleNames}。请先修改或删除这些计划。`);
+                return;
+            }
+            
+            // 从数组中删除
+            uploadedFiles = uploadedFiles.filter(file => file.id !== fileId);
+            
+            // 更新显示和存储
+            updateUploadedFilesList();
+            updateRingtoneSelect();
+            saveDataToStorage();
+            updateStorageStats();
+            
+            // 显示成功消息
+            alert('文件删除成功！');
+        }
+        
+        // 更新铃声选择下拉框
+        function updateRingtoneSelect() {
+            const ringtoneSelect = document.getElementById('ringtoneSelect');
+            
+            if (uploadedFiles.length === 0) {
+                ringtoneSelect.innerHTML = '<option value="">请先上传铃声文件</option>';
+                return;
+            }
+            
+            let options = '<option value="">请选择铃声</option>';
+            
+            uploadedFiles.forEach(file => {
+                options += `<option value="${file.id}">${file.name} (${file.duration}, ${formatFileSize(file.originalSize)})</option>`;
+            });
+            
+            ringtoneSelect.innerHTML = options;
+        }
+        
+        // 验证时间输入
+        function validateTimeInput() {
+            const timeInput = document.getElementById('triggerTime');
+            const timeValue = timeInput.value.trim();
+            
+            // 时间格式正则表达式 (HH:MM:SS)
+            const timeRegex = /^([01]?[0-9]|2[0-3]):([0-5][0-9]):([0-5][0-9])$/;
+            
+            if (!timeRegex.test(timeValue)) {
+                timeInput.style.borderColor = '#e74c3c';
+                alert('时间格式不正确，请使用 HH:MM:SS 格式，例如 08:30:00');
+                timeInput.focus();
+                return false;
+            }
+            
+            return true;
+        }
+        
+        // 验证持续时间输入
+        function validateDuration() {
+            const minuteInput = document.getElementById('durationMinute');
+            const secondInput = document.getElementById('durationSecond');
+            
+            const minuteValue = parseInt(minuteInput.value) || 0;
+            const secondValue = parseInt(secondInput.value) || 0;
+            
+            let isValid = true;
+            
+            if (minuteValue < 0 || minuteValue > 60) {
+                minuteInput.style.borderColor = '#e74c3c';
+                isValid = false;
+            } else {
+                minuteInput.style.borderColor = '#ddd';
+            }
+            
+            if (secondValue < 0 || secondValue > 60) {
+                secondInput.style.borderColor = '#e74c3c';
+                isValid = false;
+            } else {
+                secondInput.style.borderColor = '#ddd';
+            }
+            
+            if (minuteValue === 0 && secondValue === 0) {
+                minuteInput.style.borderColor = '#e74c3c';
+                secondInput.style.borderColor = '#e74c3c';
+                alert('铃声持续时间不能为0');
+                isValid = false;
+            }
+            
+            return isValid;
+        }
+        
+        // 添加铃声计划
+        function addSchedule() {
+            const name = document.getElementById('scheduleName').value.trim();
+            const type = document.getElementById('scheduleType').value;
+            const weekdays = getSelectedWeekdays();
+            const timeValue = document.getElementById('triggerTime').value.trim();
+            const ringtoneId = document.getElementById('ringtoneSelect').value;
+            const durationMinute = parseInt(document.getElementById('durationMinute').value) || 0;
+            const durationSecond = parseInt(document.getElementById('durationSecond').value) || 0;
+            
+            // 验证输入
+            if (!name) {
+                alert('请输入计划名称');
+                return;
+            }
+            
+            if (weekdays.length === 0) {
+                alert('请选择至少一个生效星期');
+                return;
+            }
+            
+            if (!validateTimeInput()) {
+                return;
+            }
+            
+            if (!ringtoneId) {
+                alert('请选择铃声');
+                return;
+            }
+            
+            if (!validateDuration()) {
+                return;
+            }
+            
+            // 查找铃声文件
+            const ringtoneFile = uploadedFiles.find(file => file.id.toString() === ringtoneId);
+            if (!ringtoneFile) {
+                alert('选择的铃声文件不存在');
+                return;
+            }
+            
+            // 创建计划对象
+            const scheduleItem = {
+                id: Date.now(),
+                name: name,
+                type: type,
+                weekdays: weekdays,
+                time: timeValue,
+                ringtoneId: ringtoneId,
+                ringtoneName: ringtoneFile.name,
+                ringtoneData: ringtoneFile.data,
+                durationMinute: durationMinute,
+                durationSecond: durationSecond,
+                enabled: true,
+                createdTime: new Date().toISOString()
+            };
+            
+            // 添加到计划列表
+            scheduleItems.push(scheduleItem);
+            
+            // 更新显示
+            updateScheduleList();
+            
+            // 重置表单
+            resetForm();
+            
+            // 保存数据
+            saveDataToStorage();
+            
+            // 更新统计
+            updateScheduleStats();
+            
+            // 显示成功消息
+            alert('铃声计划添加成功！');
+            
+            // 切换到时间表界面
+            document.querySelector('.tab-btn[data-tab="schedule-list"]').click();
+        }
+        
+        // 更新铃声计划
+        function updateSchedule() {
+            const editingId = parseInt(document.getElementById('editingId').value);
+            if (!editingId) return;
+            
+            const name = document.getElementById('scheduleName').value.trim();
+            const type = document.getElementById('scheduleType').value;
+            const weekdays = getSelectedWeekdays();
+            const timeValue = document.getElementById('triggerTime').value.trim();
+            const ringtoneId = document.getElementById('ringtoneSelect').value;
+            const durationMinute = parseInt(document.getElementById('durationMinute').value) || 0;
+            const durationSecond = parseInt(document.getElementById('durationSecond').value) || 0;
+            
+            // 验证输入
+            if (!name) {
+                alert('请输入计划名称');
+                return;
+            }
+            
+            if (weekdays.length === 0) {
+                alert('请选择至少一个生效星期');
+                return;
+            }
+            
+            if (!validateTimeInput()) {
+                return;
+            }
+            
+            if (!ringtoneId) {
+                alert('请选择铃声');
+                return;
+            }
+            
+            if (!validateDuration()) {
+                return;
+            }
+            
+            // 查找铃声文件
+            const ringtoneFile = uploadedFiles.find(file => file.id.toString() === ringtoneId);
+            if (!ringtoneFile) {
+                alert('选择的铃声文件不存在');
+                return;
+            }
+            
+            // 更新计划对象
+            const index = scheduleItems.findIndex(item => item.id === editingId);
+            if (index !== -1) {
+                scheduleItems[index] = {
+                    ...scheduleItems[index],
+                    name: name,
+                    type: type,
+                    weekdays: weekdays,
+                    time: timeValue,
+                    ringtoneId: ringtoneId,
+                    ringtoneName: ringtoneFile.name,
+                    ringtoneData: ringtoneFile.data,
+                    durationMinute: durationMinute,
+                    durationSecond: durationSecond,
+                    updatedTime: new Date().toISOString()
+                };
+                
+                // 更新显示
+                updateScheduleList();
+                
+                // 重置表单
+                resetForm();
+                
+                // 保存数据
+                saveDataToStorage();
+                
+                // 更新统计
+                updateScheduleStats();
+                
+                // 显示成功消息
+                alert('铃声计划更新成功！');
+            }
+        }
+        
+        // 重置表单
+        function resetForm() {
+            document.getElementById('editingId').value = '';
+            document.getElementById('scheduleName').value = '';
+            document.getElementById('triggerTime').value = '08:00:00';
+            document.getElementById('durationMinute').value = '0';
+            document.getElementById('durationSecond').value = '15';
+            
+            // 重置按钮显示
+            document.getElementById('addSchedule').style.display = 'flex';
+            document.getElementById('updateSchedule').style.display = 'none';
+            document.getElementById('cancelEdit').style.display = 'none';
+            
+            // 重置星期选择为周一到周五
+            setSelectedWeekdays([1, 2, 3, 4, 5]);
+        }
+        
+        // 更新计划列表显示
+        function updateScheduleList() {
+            const scheduleListContainer = document.getElementById('scheduleList');
+            
+            if (scheduleItems.length === 0) {
+                scheduleListContainer.innerHTML = '<div class="empty-message">暂无铃声计划，请添加您的第一个计划</div>';
+                return;
+            }
+            
+            let scheduleHTML = '';
+            
+            scheduleItems.forEach((item, index) => {
+                const typeText = {
+                    'class-start': '上课铃声',
+                    'class-end': '下课铃声',
+                    'break': '课间休息铃声',
+                    'lunch': '午休铃声',
+                    'custom': '自定义铃声'
+                }[item.type] || '未知类型';
+                
+                const weekdaysText = item.weekdays.map(day => weekdayToChinese(day)).join(', ');
+                const durationText = `${item.durationMinute > 0 ? item.durationMinute + '分' : ''}${item.durationSecond > 0 ? item.durationSecond + '秒' : ''}`;
+                
+                scheduleHTML += `
+                    <div class="schedule-item ${item.enabled ? '' : 'paused'}" data-id="${item.id}" draggable="true">
+                        <div class="schedule-header">
+                            <div class="schedule-title">${item.name}</div>
+                            <div class="schedule-time">${item.time}</div>
+                        </div>
+                        <div class="schedule-details">
+                            <div><i class="fas fa-bell"></i> ${typeText}</div>
+                            <div><i class="fas fa-calendar-alt"></i> ${weekdaysText}</div>
+                            <div><i class="fas fa-hourglass-half"></i> ${durationText}</div>
+                        </div>
+                        <div class="weekday-display">
+                            ${item.weekdays.map(day => `<span class="weekday-chip">${weekdayToChinese(day)}</span>`).join('')}
+                        </div>
+                        <div class="schedule-actions">
+                            <button class="btn btn-play-schedule play-schedule" data-url="${item.ringtoneData}">
+                                <i class="fas fa-play"></i> 试听
+                            </button>
+                            <button class="btn toggle-schedule" data-id="${item.id}">
+                                <i class="fas ${item.enabled ? 'fa-pause' : 'fa-play'}"></i> ${item.enabled ? '暂停' : '启用'}
+                            </button>
+                            <button class="btn btn-copy copy-schedule" data-id="${item.id}">
+                                <i class="fas fa-copy"></i> 复制
+                            </button>
+                            <button class="btn edit-schedule" data-id="${item.id}">
+                                <i class="fas fa-edit"></i> 修改
+                            </button>
+                            <button class="btn btn-delete delete-schedule" data-id="${item.id}">
+                                <i class="fas fa-trash"></i> 删除
+                            </button>
+                        </div>
+                        <div class="status-indicator">
+                            <div class="status-dot ${item.enabled ? '' : 'paused'}"></div>
+                            <span>${item.enabled ? '已启用' : '已暂停'}</span>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            scheduleListContainer.innerHTML = scheduleHTML;
+            
+            // 添加试听事件
+            document.querySelectorAll('.play-schedule').forEach(button => {
+                button.addEventListener('click', function() {
+                    const url = this.getAttribute('data-url');
+                    
+                    // 如果已经有音频在播放，停止它
+                    if (activeAudio) {
+                        activeAudio.pause();
+                        document.querySelectorAll('.active-audio').forEach(el => {
+                            el.classList.remove('active-audio');
+                        });
+                    }
+                    
+                    // 播放新音频
+                    playAudio(url);
+                    
+                    // 添加活动状态
+                    this.classList.add('active-audio');
+                    
+                    // 监听音频结束
+                    activeAudio.addEventListener('ended', function() {
+                        document.querySelectorAll('.active-audio').forEach(el => {
+                            el.classList.remove('active-audio');
+                        });
+                        activeAudio = null;
+                    });
+                });
+            });
+            
+            // 添加启用/暂停事件
+            document.querySelectorAll('.toggle-schedule').forEach(button => {
+                button.addEventListener('click', function() {
+                    const scheduleId = parseInt(this.getAttribute('data-id'));
+                    toggleSchedule(scheduleId);
+                });
+            });
+            
+            // 添加复制事件
+            document.querySelectorAll('.copy-schedule').forEach(button => {
+                button.addEventListener('click', function() {
+                    const scheduleId = parseInt(this.getAttribute('data-id'));
+                    openCopyModal(scheduleId);
+                });
+            });
+            
+            // 添加编辑事件
+            document.querySelectorAll('.edit-schedule').forEach(button => {
+                button.addEventListener('click', function() {
+                    const scheduleId = parseInt(this.getAttribute('data-id'));
+                    editSchedule(scheduleId);
+                });
+            });
+            
+            // 添加删除事件
+            document.querySelectorAll('.delete-schedule').forEach(button => {
+                button.addEventListener('click', function() {
+                    const scheduleId = parseInt(this.getAttribute('data-id'));
+                    openDeleteModal(scheduleId);
+                });
+            });
+            
+            // 添加拖拽排序功能
+            addDragAndDrop();
+        }
+        
+        // 启用/暂停计划
+        function toggleSchedule(scheduleId) {
+            const index = scheduleItems.findIndex(item => item.id === scheduleId);
+            if (index !== -1) {
+                scheduleItems[index].enabled = !scheduleItems[index].enabled;
+                updateScheduleList();
+                saveDataToStorage();
+                updateScheduleStats();
+            }
+        }
+        
+        // 打开删除确认对话框
+        function openDeleteModal(scheduleId) {
+            scheduleToDelete = scheduleId;
+            document.getElementById('deleteModal').style.display = 'flex';
+        }
+        
+        // 关闭删除确认对话框
+        function closeDeleteModal() {
+            document.getElementById('deleteModal').style.display = 'none';
+            scheduleToDelete = null;
+        }
+        
+        // 确认删除计划
+        function confirmDelete() {
+            if (scheduleToDelete) {
+                scheduleItems = scheduleItems.filter(item => item.id !== scheduleToDelete);
+                updateScheduleList();
+                saveDataToStorage();
+                updateScheduleStats();
+                closeDeleteModal();
+            }
+        }
+        
+        // 打开复制确认对话框
+        function openCopyModal(scheduleId) {
+            scheduleToCopy = scheduleId;
+            document.getElementById('copyModal').style.display = 'flex';
+        }
+        
+        // 关闭复制确认对话框
+        function closeCopyModal() {
+            document.getElementById('copyModal').style.display = 'none';
+            scheduleToCopy = null;
+        }
+        
+        // 确认复制计划
+        function confirmCopy() {
+            if (scheduleToCopy) {
+                const original = scheduleItems.find(item => item.id === scheduleToCopy);
+                if (original) {
+                    const copy = {
+                        ...original,
+                        id: Date.now(),
+                        name: original.name + ' (副本)',
+                        createdTime: new Date().toISOString()
+                    };
+                    
+                    scheduleItems.push(copy);
+                    updateScheduleList();
+                    saveDataToStorage();
+                    updateScheduleStats();
+                    closeCopyModal();
+                    
+                    // 滚动到新复制的计划
+                    setTimeout(() => {
+                        const newItem = document.querySelector(`.schedule-item[data-id="${copy.id}"]`);
+                        if (newItem) {
+                            newItem.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        }
+                    }, 100);
+                }
+            }
+        }
+        
+        // 编辑计划
+        function editSchedule(scheduleId) {
+            const schedule = scheduleItems.find(item => item.id === scheduleId);
+            if (!schedule) return;
+            
+            // 填充表单
+            document.getElementById('editingId').value = schedule.id;
+            document.getElementById('scheduleName').value = schedule.name;
+            document.getElementById('scheduleType').value = schedule.type;
+            setSelectedWeekdays(schedule.weekdays);
+            
+            // 设置时间
+            document.getElementById('triggerTime').value = schedule.time;
+            
+            // 设置铃声
+            document.getElementById('ringtoneSelect').value = schedule.ringtoneId;
+            
+            // 设置持续时间
+            document.getElementById('durationMinute').value = schedule.durationMinute;
+            document.getElementById('durationSecond').value = schedule.durationSecond;
+            
+            // 切换按钮显示
+            document.getElementById('addSchedule').style.display = 'none';
+            document.getElementById('updateSchedule').style.display = 'flex';
+            document.getElementById('cancelEdit').style.display = 'flex';
+            
+            // 切换到添加/编辑计划界面
+            document.querySelector('.tab-btn[data-tab="add-schedule"]').click();
+            
+            // 滚动到表单顶部
+            document.querySelector('#add-schedule').scrollTop = 0;
+        }
+        
+        // 添加拖拽排序功能
+        function addDragAndDrop() {
+            const scheduleItemsElements = document.querySelectorAll('.schedule-item');
+            const scheduleListContainer = document.getElementById('scheduleList');
+            
+            scheduleItemsElements.forEach(item => {
+                item.addEventListener('dragstart', function(e) {
+                    e.dataTransfer.setData('text/plain', this.getAttribute('data-id'));
+                    this.classList.add('dragging');
+                });
+                
+                item.addEventListener('dragend', function() {
+                    this.classList.remove('dragging');
+                    
+                    // 保存新的顺序
+                    saveDataToStorage();
+                });
+            });
+            
+            scheduleListContainer.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                const draggingItem = document.querySelector('.dragging');
+                const siblings = [...this.querySelectorAll('.schedule-item:not(.dragging)')];
+                
+                const nextSibling = siblings.find(sibling => {
+                    return e.clientY <= sibling.offsetTop + sibling.offsetHeight / 2;
+                });
+                
+                if (nextSibling) {
+                    scheduleListContainer.insertBefore(draggingItem, nextSibling);
+                } else {
+                    scheduleListContainer.appendChild(draggingItem);
+                }
+            });
+            
+            scheduleListContainer.addEventListener('drop', function(e) {
+                e.preventDefault();
+                const draggedId = parseInt(e.dataTransfer.getData('text/plain'));
+                const newOrder = Array.from(this.querySelectorAll('.schedule-item')).map(item => 
+                    parseInt(item.getAttribute('data-id'))
+                );
+                
+                // 重新排序数组
+                const newScheduleItems = [];
+                newOrder.forEach(id => {
+                    const item = scheduleItems.find(item => item.id === id);
+                    if (item) newScheduleItems.push(item);
+                });
+                
+                scheduleItems = newScheduleItems;
+                
+                // 保存新的顺序
+                saveDataToStorage();
+            });
+        }
+        
+        // 加载存储的数据
+        function loadStoredData() {
+            try {
+                // 加载文件数据
+                const storedFiles = localStorage.getItem(STORAGE_KEYS.FILES);
+                if (storedFiles) {
+                    uploadedFiles = JSON.parse(storedFiles);
+                    updateUploadedFilesList();
+                    updateRingtoneSelect();
+                }
+                
+                // 加载计划数据
+                const storedSchedules = localStorage.getItem(STORAGE_KEYS.SCHEDULES);
+                if (storedSchedules) {
+                    scheduleItems = JSON.parse(storedSchedules);
+                    updateScheduleList();
+                }
+                
+                console.log('已从本地存储加载数据');
+            } catch (error) {
+                console.error('加载存储数据时出错:', error);
+                // 如果加载失败，使用默认数据
+                initializeSampleData();
+            }
+        }
+        
+        // 保存数据到存储
+        function saveDataToStorage() {
+            try {
+                // 保存文件数据
+                localStorage.setItem(STORAGE_KEYS.FILES, JSON.stringify(uploadedFiles));
+                
+                // 保存计划数据
+                localStorage.setItem(STORAGE_KEYS.SCHEDULES, JSON.stringify(scheduleItems));
+                
+                console.log('数据已保存到本地存储');
+            } catch (error) {
+                console.error('保存数据到存储时出错:', error);
+                alert('保存数据失败，可能是存储空间不足。');
+            }
+        }
+        
+        // 更新存储统计
+        function updateStorageStats() {
+            const totalFiles = uploadedFiles.length;
+            let totalSize = 0;
+            
+            uploadedFiles.forEach(file => {
+                totalSize += file.originalSize;
+            });
+            
+            const totalSizeMB = (totalSize / (1024 * 1024)).toFixed(2);
+            
+            document.getElementById('totalFiles').textContent = totalFiles;
+            document.getElementById('totalSize').textContent = totalSizeMB + ' MB';
+            
+            // 估算剩余空间（本地存储通常有5-10MB限制）
+            // 这里假设可用空间为5MB，减去已使用的Base64大小（大约比原文件大33%）
+            const base64TotalSize = totalSize * 1.33;
+            const estimatedAvailable = 5 * 1024 * 1024 - base64TotalSize; // 5MB - 已用空间
+            const availableMB = Math.max(0, estimatedAvailable / (1024 * 1024)).toFixed(2);
+            
+            document.getElementById('remainingSpace').textContent = availableMB + ' MB';
+        }
+        
+        // 初始化示例数据
+        function initializeSampleData() {
+            // 添加示例铃声文件（模拟）
+            const sampleFiles = [
+                {
+                    id: 1001,
+                    name: '经典上课铃.mp3',
+                    data: 'data:audio/mp3;base64,//模拟数据...',
+                    originalSize: 1024 * 1024, // 1MB
+                    size: 1365 * 1024, // 1.33MB (Base64)
+                    duration: '0:10',
+                    format: 'audio/mp3',
+                    uploadTime: new Date().toISOString()
+                },
+                {
+                    id: 1002,
+                    name: '轻快下课铃.mp3',
+                    data: 'data:audio/mp3;base64,//模拟数据...',
+                    originalSize: 800 * 1024, // 0.8MB
+                    size: 1064 * 1024, // 1.06MB (Base64)
+                    duration: '0:08',
+                    format: 'audio/mp3',
+                    uploadTime: new Date().toISOString()
+                },
+                {
+                    id: 1003,
+                    name: '校园广播音效.mp3',
+                    data: 'data:audio/mp3;base64,//模拟数据...',
+                    originalSize: 1.5 * 1024 * 1024, // 1.5MB
+                    size: 1995 * 1024, // 1.99MB (Base64)
+                    duration: '0:12',
+                    format: 'audio/mp3',
+                    uploadTime: new Date().toISOString()
+                }
+            ];
+            
+            uploadedFiles.push(...sampleFiles);
+            updateUploadedFilesList();
+            updateRingtoneSelect();
+            
+            // 添加示例计划
+            const sampleSchedules = [
+                {
+                    id: 2001,
+                    name: '上午第一节课上课',
+                    type: 'class-start',
+                    weekdays: [1, 2, 3, 4, 5],
+                    time: '08:00:00',
+                    ringtoneId: 1001,
+                    ringtoneName: '经典上课铃.mp3',
+                    ringtoneData: 'data:audio/mp3;base64,//模拟数据...',
+                    durationMinute: 0,
+                    durationSecond: 15,
+                    enabled: true,
+                    createdTime: new Date().toISOString()
+                },
+                {
+                    id: 2002,
+                    name: '上午第一节课下课',
+                    type: 'class-end',
+                    weekdays: [1, 2, 3, 4, 5],
+                    time: '08:45:00',
+                    ringtoneId: 1002,
+                    ringtoneName: '轻快下课铃.mp3',
+                    ringtoneData: 'data:audio/mp3;base64,//模拟数据...',
+                    durationMinute: 0,
+                    durationSecond: 10,
+                    enabled: true,
+                    createdTime: new Date().toISOString()
+                },
+                {
+                    id: 2003,
+                    name: '周末早操铃声',
+                    type: 'custom',
+                    weekdays: [6, 7],
+                    time: '09:30:00',
+                    ringtoneId: 1003,
+                    ringtoneName: '校园广播音效.mp3',
+                    ringtoneData: 'data:audio/mp3;base64,//模拟数据...',
+                    durationMinute: 1,
+                    durationSecond: 30,
+                    enabled: true,
+                    createdTime: new Date().toISOString()
+                }
+            ];
+            
+            scheduleItems.push(...sampleSchedules);
+            updateScheduleList();
+            updateScheduleStats();
+            updateStorageStats();
+            
+            // 保存示例数据
+            saveDataToStorage();
+        }
+        
+        // 更新当前时间显示
+        function updateCurrentTime() {
+            const now = new Date();
+            const timeString = now.toTimeString().split(' ')[0];
+            document.getElementById('currentTime').textContent = timeString;
+        }
+        
+        // 更新计划统计
+        function updateScheduleStats() {
+            const total = scheduleItems.length;
+            const active = scheduleItems.filter(item => item.enabled).length;
+            const paused = total - active;
+            
+            document.getElementById('totalSchedules').textContent = total;
+            document.getElementById('activeSchedules').textContent = active;
+            document.getElementById('pausedSchedules').textContent = paused;
+        }
+        
+        // 更新应用状态
+        function updateAppStatus() {
+            const statusElement = document.getElementById('appStatus');
+            if (appRunning) {
+                statusElement.innerHTML = '<i class="fas fa-check-circle" style="color:#2ecc71"></i> 应用正在运行，已加载 ' + scheduleItems.length + ' 个计划';
+                statusElement.classList.add('running');
+            } else {
+                statusElement.innerHTML = '<i class="fas fa-pause-circle" style="color:#e74c3c"></i> 应用已暂停';
+                statusElement.classList.remove('running');
+            }
+        }
+        
+        // 开始计划检查器
+        function startScheduleChecker() {
+            // 清除之前的检查器
+            if (checkInterval) {
+                clearInterval(checkInterval);
+            }
+            
+            // 每秒钟检查一次计划
+            checkInterval = setInterval(checkBellSchedule, 1000);
+            appRunning = true;
+            updateAppStatus();
+        }
+        
+        // 停止计划检查器
+        function stopScheduleChecker() {
+            if (checkInterval) {
+                clearInterval(checkInterval);
+                checkInterval = null;
+                appRunning = false;
+                updateAppStatus();
+            }
+        }
+        
+        // 铃声提醒检查
+        function checkBellSchedule() {
+            const now = new Date();
+            const currentTime = now.toTimeString().split(' ')[0];
+            const currentWeekday = now.getDay(); // 0是周日，1是周一，...
+            
+            // 转换星期格式（我们的系统用1-7表示周一到周日）
+            const systemWeekday = currentWeekday === 0 ? 7 : currentWeekday;
+            
+            scheduleItems.forEach(item => {
+                if (item.enabled && item.time === currentTime && item.weekdays.includes(systemWeekday)) {
+                    // 播放铃声
+                    playAudio(item.ringtoneData);
+                    
+                    // 计算总持续时间
+                    const totalDuration = item.durationMinute * 60 + item.durationSecond;
+                    
+                    // 根据持续时间设置停止时间
+                    if (totalDuration > 0) {
+                        setTimeout(() => {
+                            if (activeAudio && !activeAudio.paused) {
+                                activeAudio.pause();
+                                activeAudio.currentTime = 0;
+                                activeAudio = null;
+                            }
+                        }, totalDuration * 1000);
+                    }
+                    
+                    // 显示通知
+                    if ('Notification' in window && Notification.permission === 'granted') {
+                        new Notification(`铃声提醒: ${item.name}`, {
+                            body: `时间: ${item.time}，将持续${item.durationMinute}分${item.durationSecond}秒`,
+                            icon: 'https://img.icons8.com/color/96/000000/bell.png',
+                            tag: 'bell-notification'
+                        });
+                    } else if (Notification.permission === 'default') {
+                        // 请求通知权限
+                        Notification.requestPermission();
+                    }
+                    
+                    // 在控制台输出日志
+                    console.log(`[${currentTime}] 播放铃声: ${item.name}`);
+                }
+            });
+        }
+        
+        // 初始化应用
+        window.addEventListener('DOMContentLoaded', initApp);
+        
+        // 请求通知权限
+        if ('Notification' in window && Notification.permission === 'default') {
+            // 页面加载后请求通知权限
+            setTimeout(() => {
+                Notification.requestPermission();
+            }, 2000);
+        }
+    </script>
+</body>
+</html>
